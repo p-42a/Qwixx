@@ -1,4 +1,4 @@
-# Qwixx – PWA mit Online-Modus (Supabase)
+# Qwixx
 
 ## Einrichten
 1. Auf supabase.com ein kostenloses Projekt anlegen.
