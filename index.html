@@ -2,6 +2,7 @@
 <html lang="de" data-theme="light">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -330,7 +331,7 @@ button.iit{cursor:pointer}button.iit:active,.igp .shit:active{background:rgba(12
   <div id="ppop"></div>
   <div class="over" id="mp"><div class="ipage"><div class="inav"><span></span><b>Mehrspieler</b><button class="idone" id="mpClose">Fertig</button></div><div class="iwrap"><div class="iview on">
 <p class="ift ierr" id="mpOff" style="display:none"></p>
-<div id="mpJoin"><div class="igp"><label class="iit"><span class="il">Name</span><input id="mpName" class="iin" maxlength="14" placeholder="Dein Name" autocomplete="off"></label><label class="iit"><span class="il">Raumcode</span><input id="mpCode" class="iin" maxlength="8" placeholder="z. B. AB12" autocapitalize="characters" autocomplete="off"></label></div><p class="ift">Einer tippt auf „Neuen Raum erstellen“ und gibt den Code weiter. Alle anderen geben denselben Code ein und tippen auf „Beitreten“.</p></div>
+<div id="mpJoin"><div class="igp"><label class="iit"><span class="il">Name</span><input id="mpName" class="iin" maxlength="14" placeholder="Dein Name" autocomplete="off"></label><label class="iit"><span class="il">Raumcode</span><input id="mpCode" class="iin" maxlength="8" placeholder="z. B. K7M2QX" autocapitalize="characters" autocomplete="off"></label></div><p class="ift">Einer tippt auf „Neuen Raum erstellen“ und gibt den Code weiter. Alle anderen geben denselben Code ein und tippen auf „Beitreten“.</p></div>
 <div class="igp igap" id="mpRowsJoin"><button class="iit iblue" id="mpCreate">Neuen Raum erstellen</button><button class="iit iblue b" id="mpEnter">Beitreten</button></div>
 <div id="mpIn" style="display:none"><div class="ilb" id="mpRoom"></div><div class="igp" id="mpList"></div></div>
 <div class="igp igap" id="mpRowsIn" style="display:none"><button class="iit iblue" id="mpNew">Neues Spiel für alle</button><button class="iit idanger" id="mpLeave">Raum verlassen</button></div>
@@ -387,9 +388,10 @@ button.iit{cursor:pointer}button.iit:active,.igp .shit:active{background:rgba(12
   <div class="over" id="over"><div class="card ios"><div class="abody"><h2>Spiel vorbei</h2><div class="big" id="final">0</div><p id="finalNote"></p><div id="rank"></div></div><div class="arow"><button class="abtn b" id="again">Nochmal spielen</button></div></div></div>
 </div>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha256-fpS2IIbe7O+MC6Ozj1FOKhlE/2yB2S+z/5Z4KMQGw48=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
-const APP_VERSION="2.2.1",APP_BUILD=100;
+const APP_VERSION="2.3.0",APP_BUILD=101;
+const jparse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);
 const COLORS=["red","yellow","green","blue"];
 const ASC=[2,3,4,5,6,7,8,9,10,11,12],DESC=ASC.slice().reverse();
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -413,7 +415,7 @@ const curSheet=()=>SHEETS.find(x=>x.id===cfg.sheet)||SHEETS[0];
 const NUMS=new Proxy([],{get:(t,k)=>((S&&S.nums)||[ASC,ASC,DESC,DESC])[k]});
 let cfg={sound:true,check:false,auto:false,sheet:"std"};
 const DUR=()=>1500;
-try{Object.assign(cfg,JSON.parse(localStorage.getItem("qwixx-cfg")||"{}"))}catch(e){}
+try{Object.assign(cfg,jparse(localStorage.getItem("qwixx-cfg")||"{}"))}catch(e){}
 {const mb={btrack:"track",bpts:"points",bjok:"joker"};if(mb[cfg.sheet]){cfg.bonus=mb[cfg.sheet];cfg.sheet="std"}if(!cfg.bonus)cfg.bonus="off"}
 
 const saveCfg=()=>{try{localStorage.setItem("qwixx-cfg",JSON.stringify(cfg))}catch(e){}};
@@ -425,7 +427,7 @@ function say(txt,rate){if(!cfg.sound||!("speechSynthesis" in window))return;try{
 function primeSpeech(){if(!cfg.sound||!("speechSynthesis" in window))return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function diceType(r,p){const n=NUMS[r][p],d=S.d,w=S.foreign&&S.ext?S.ext:d,u=k=>S.turn.some(x=>x.t===k);if(n===w.w1+w.w2&&!u("w"))return"w";if(!S.foreign&&!S.locked[r]&&(d.w1+d.c[r]===n||d.w2+d.c[r]===n)&&!u("c"))return"c";return null}
 const MP={lastI:0,lastBy:"",done:0,on:false,room:null,api:null,code:"",g:0,seen:0,last:"",name:"",unsub:[]};
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mpPeers=()=>MP.on&&MP.room?MP.room.peers().filter(p=>p.kind==="viewer"&&p.presence&&p.presence.n):[];
 const closedO=r=>mpPeers().some(p=>!p.isMe&&p.presence.l&&p.presence.l[r]);
 const lockedAny=r=>S.locked[r]||S.closed[r]||closedO(r);
@@ -526,7 +528,7 @@ const thLbl={light:"Hell",dark:"Dunkel",auto:"Automatisch"};
 const BONI=[{id:"off",name:"Standard",desc:"Spielen ohne Sternfelder"},{id:"track",name:"Bonus-Leiste",desc:"Sternfelder geben ein Gratis-Kreuz ganz links in der Farbe der Leiste"},{id:"points",name:"Sternpunkte",desc:"Jedes angekreuzte Sternfeld bringt 3 Extrapunkte"},{id:"joker",name:"Joker",desc:"Sternfelder geben Joker für ein freies Kreuz"}];
 const VT={vMain:"Einstellungen",vDesign:"Design",vSheet:"Spielblatt",vBonus:"Bonus",vStats:"Statistik",vRules:"Spielregeln"};
 function setGo(v){document.querySelectorAll("#settings .iview").forEach(x=>{x.classList.toggle("on",x.id===v);x.classList.toggle("back",v!=="vMain"&&x.id==="vMain")});document.getElementById("setTitle").textContent=VT[v];document.getElementById("setBack").hidden=v==="vMain";const el=document.getElementById(v);if(el)el.scrollTop=0;if(v==="vStats")renderStats()}
-function loadStats(){let st=null;try{st=JSON.parse(localStorage.getItem("qwixx-stats")||"null")}catch(e){}return st&&st.v?st:{v:1,games:0,sum:0,last:null,col:[0,0,0,0],pen:0,lo:null,locks:0}}
+function loadStats(){let st=null;try{st=jparse(localStorage.getItem("qwixx-stats")||"null")}catch(e){}return st&&st.v?st:{v:1,games:0,sum:0,last:null,col:[0,0,0,0],pen:0,lo:null,locks:0}}
 function saveStats(st){try{localStorage.setItem("qwixx-stats",JSON.stringify(st))}catch(e){}}
 function recordGame(){const st=loadStats(),t=total();st.games++;st.sum+=t;st.last=t;st.lo=st.lo===null?t:Math.min(st.lo,t);st.pen+=S.pen;st.locks+=S.locked.filter(Boolean).length;for(let r=0;r<4;r++)st.col[r]+=score(r);saveStats(st)}
 function getBest(){try{return +localStorage.getItem("qwixx-best")||0}catch(e){return 0}}
@@ -602,7 +604,7 @@ const AVC=["#d33636","#1b8f1b","#3a38b8","#c99a00","#8e44c9","#14928a","#e06b1f"
 function stickSvg(c,a){return '<svg viewBox="0 0 32 40" aria-hidden="true"><g stroke="'+c+'" stroke-width="3.2" stroke-linecap="round" fill="none"><circle cx="16" cy="9" r="5.5" fill="var(--chip)"/><path d="M16 15v13M16 28l-6 11M16 28l6 11M16 19l-8 5"/>'+(a?'<path class="arm" d="M16 19l7-9"/>':'<path d="M16 19l8 5"/>')+'</g></svg>'}
 function pvClose(){MP.pv=null;const e=document.getElementById("ppop");e.classList.remove("on");document.querySelectorAll("#mpbar .mpc.pv").forEach(c=>c.classList.remove("pv"))}
 function pvRender(){const e=document.getElementById("ppop");if(!MP.pv)return;const p=MP.on&&mpPeers().find(x=>x.peer===MP.pv);if(!p){pvClose();return}
- const pr=p.presence,m=Array.isArray(pr.m)?pr.m:null,nu=Array.isArray(pr.nu)&&pr.nu.length===4?pr.nu:[ASC,ASC,DESC,DESC],lk=pr.l||[0,0,0,0],st=pr.b&&pr.b!=="0";
+ const pr=p.presence,m=Array.isArray(pr.m)?pr.m:null,nu=Array.isArray(pr.nu)&&pr.nu.length===4&&pr.nu.every(x=>Array.isArray(x)&&x.length===11)?pr.nu.map(x=>x.map(n=>Math.min(12,Math.max(2,n|0)))):[ASC,ASC,DESC,DESC],lk=Array.isArray(pr.l)?pr.l.map(x=>x?1:0):[0,0,0,0],st=!!pr.b&&pr.b!=="0";
  let h='<div class="pph"><b>'+esc(pr.n)+'</b><span>'+(+pr.s||0)+' Punkte</span></div>';
  if(!m)h+='<div class="ppn">Keine Vorschau. '+esc(pr.n)+' muss die App neu laden.</div>';
  else h+='<div class="pmini">'+nu.map((row,r)=>'<div class="'+RC[r]+'">'+row.map((n,q)=>{const x=(m[r]||[]).includes(q);return '<span class="'+(x?"x":"")+(st&&STARS[r].includes(q)?" s":"")+'">'+(x?"✕":n)+'</span>'}).join("")+'<i class="'+(lk[r]?"on":"")+'"></i></div>').join("")+'</div><div class="ppf">Fehlwürfe '+(+pr.p||0)+'</div>';
@@ -671,7 +673,7 @@ async function mpJoin(auto){
     name=mpEl("mpName").value.trim().slice(0,14);if(!name){mpEl("mpName").focus();return false}
     code=mpEl("mpCode").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8);
     if(code.length<3){mpEl("mpCode").focus();return false}
-    try{localStorage.setItem("qwixx-name",name);const o=JSON.parse(localStorage.getItem("qwixx-mp")||"null");if(o&&String(o.code).toLowerCase()===code)sv=o}catch(e){}
+    try{localStorage.setItem("qwixx-name",name);const o=jparse(localStorage.getItem("qwixx-mp")||"null");if(o&&String(o.code).toLowerCase()===code)sv=o}catch(e){}
   }
   MP.joining=true;render();
   let room;try{room=await api.join("qwixx-"+code)}catch(e){MP.joining=false;if(!auto){const off=mpEl("mpOff");off.style.display="";off.textContent="Beitritt nicht möglich. Prüfe deine Internetverbindung."}render();return false}
@@ -685,18 +687,18 @@ async function mpJoin(auto){
   MP.db=null;if(room.onState){MP.unsub.push(room.onState(mpApplyDb));room.state().then(mpApplyDb).catch(()=>{})}
   return true;
 }
-function mpAuto(){if(MP.on||MP.joining)return;let o=null;try{o=JSON.parse(localStorage.getItem("qwixx-mp")||"null")}catch(e){}if(o&&o.code&&o.name)mpJoin(o).then(ok=>{if(!ok&&!MP.on)setTimeout(mpAuto,5000)})}
+function mpAuto(){if(MP.on||MP.joining)return;let o=null;try{o=jparse(localStorage.getItem("qwixx-mp")||"null")}catch(e){}if(o&&o.code&&o.name)mpJoin(o).then(ok=>{if(!ok&&!MP.on)setTimeout(mpAuto,5000)})}
 async function mpLeave(){
   MP.unsub.forEach(f=>{try{f()}catch(e){}});try{await MP.room.leave()}catch(e){}
   MP.on=false;MP.room=null;MP.db=null;MP.unsub=[];try{localStorage.removeItem("qwixx-mp")}catch(e){}newGame();mpShow();
 }
 mpEl("mpbtn").onclick=mpOpen;
 mpEl("mpClose").onclick=()=>mpEl("mp").classList.remove("on");
-mpEl("mpCreate").onclick=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];mpEl("mpCode").value=c};
+mpEl("mpCreate").onclick=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=a[(crypto.getRandomValues(new Uint32Array(1))[0])%a.length];mpEl("mpCode").value=c};
 mpEl("mpEnter").onclick=()=>mpJoin();
 mpEl("mpLeave").onclick=mpLeave;
 mpEl("mpNew").onclick=()=>{mpNewAll();mpEl("mp").classList.remove("on")};
-{let sv=null;try{sv=JSON.parse(localStorage.getItem("qwixx-state")||"null")}catch(e){}newGame();if(sv&&Array.isArray(sv.marks)&&!sv.over){Object.assign(S,sv);if(!Array.isArray(sv.penM)||sv.penM.length!==4)S.penM=[0,1,2,3].map(j=>j<(+sv.pen||0)?1:0);S.pen=S.penM.reduce((a,b)=>a+b,0);if(S.phase==="rolling")S.phase="idle";render()}}
+{let sv=null;try{sv=jparse(localStorage.getItem("qwixx-state")||"null")}catch(e){}newGame();if(sv&&Array.isArray(sv.marks)&&!sv.over){Object.assign(S,sv);if(!Array.isArray(sv.penM)||sv.penM.length!==4)S.penM=[0,1,2,3].map(j=>j<(+sv.pen||0)?1:0);S.pen=S.penM.reduce((a,b)=>a+b,0);if(S.phase==="rolling")S.phase="idle";render()}}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
